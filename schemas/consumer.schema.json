@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Fukuemon/knowledge-base-platform/schemas/consumer.schema.json",
+  "title": "Knowledge Base Consumer Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "consumer_id",
+    "environment",
+    "profile",
+    "structure",
+    "features",
+    "retention",
+    "screenpipe",
+    "schedules",
+    "cross_environment"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "consumer_id": { "type": "string", "minLength": 1 },
+    "environment": { "enum": ["personal", "work"] },
+    "profile": { "enum": ["personal", "work"] },
+    "structure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["desired_version", "migration_status", "project_mode"],
+      "properties": {
+        "desired_version": { "const": 2 },
+        "migration_status": { "enum": ["pending", "in_progress", "complete"] },
+        "project_mode": { "enum": ["repository", "ticket", "mixed"] }
+      }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projects",
+        "meetings",
+        "sources",
+        "daily",
+        "weekly",
+        "memory",
+        "gardener",
+        "harvest",
+        "screenpipe",
+        "audio_capture"
+      ],
+      "properties": {
+        "projects": { "type": "boolean" },
+        "meetings": { "type": "boolean" },
+        "sources": { "type": "boolean" },
+        "daily": { "type": "boolean" },
+        "weekly": { "type": "boolean" },
+        "memory": { "type": "boolean" },
+        "gardener": { "type": "boolean" },
+        "harvest": { "type": "boolean" },
+        "screenpipe": { "type": "boolean" },
+        "audio_capture": { "type": "boolean" }
+      }
+    },
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw_days", "ocr_days", "audio_days", "max_bytes"],
+      "properties": {
+        "raw_days": { "type": "integer", "minimum": 0 },
+        "ocr_days": { "type": "integer", "minimum": 0 },
+        "audio_days": { "type": "integer", "minimum": 0 },
+        "max_bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "screenpipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy"],
+      "properties": {
+        "policy": { "type": "string", "minLength": 1 }
+      }
+    },
+    "schedules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["digest", "lint", "harvest"],
+      "properties": {
+        "digest": { "type": "string" },
+        "lint": { "type": "string" },
+        "harvest": { "type": "string" }
+      }
+    },
+    "cross_environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["import", "export"],
+      "properties": {
+        "import": { "const": "manual-sanitized-only" },
+        "export": { "const": "manual-sanitized-only" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "profile": { "const": "personal" } } },
+      "then": { "properties": { "environment": { "const": "personal" } } }
+    },
+    {
+      "if": { "properties": { "profile": { "const": "work" } } },
+      "then": {
+        "properties": {
+          "environment": { "const": "work" },
+          "features": {
+            "type": "object",
+            "properties": { "sources": { "const": false } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "features": {
+            "type": "object",
+            "properties": {
+              "audio_capture": { "const": true }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "features": {
+            "type": "object",
+            "properties": {
+              "screenpipe": { "const": true }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
