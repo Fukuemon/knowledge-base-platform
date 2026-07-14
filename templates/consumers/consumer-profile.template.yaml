@@ -1,0 +1,39 @@
+schema_version: 1
+consumer_id: replace-me
+environment: personal # personal | work
+profile: personal # personal | work
+
+structure:
+  desired_version: 2
+  migration_status: pending # pending | in_progress | complete
+  project_mode: repository # repository | ticket | mixed
+
+features:
+  projects: true
+  meetings: true
+  sources: true
+  daily: true
+  weekly: true
+  memory: true
+  gardener: true
+  harvest: true
+  screenpipe: false
+  audio_capture: false
+
+retention:
+  raw_days: 7
+  ocr_days: 30
+  audio_days: 0
+  max_bytes: 0
+
+screenpipe:
+  policy: disabled
+
+schedules:
+  digest: daily
+  lint: weekly
+  harvest: weekly
+
+cross_environment:
+  import: manual-sanitized-only
+  export: manual-sanitized-only

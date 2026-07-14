@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+
+# Shared process source is owned by sdd-template; generated files are committed.
+.rulesync/
+
+# Local credentials and machine-specific overrides.
+.env
+.env.*
+!.env.example
