@@ -1,0 +1,151 @@
+# Project Profile — knowledge-base-platform 固有値の唯一の正本 (機械可読)
+#
+# `.rulesync/rules/CLAUDE.md` と `spec-*` / `dev-commands` / `workflow-git` 等の skill は、
+# 固有名をハードコードせず本ファイルを読む。値を変えたら meta.updated を更新し、
+# 依存する context/*.md との整合を確認する。
+
+meta:
+  updated: 2026-07-25
+
+product:
+  name: Knowledge Base Platform
+  slug: knowledge-base-platform
+
+# Repository Map。consumer repository は本リポジトリから特定しない
+# (consumer 側が本 platform を参照し、platform 側は consumer の名前・host・path を保持しない)。
+# 関連: Fukuemon/kb-collector (決定的な収集 CLI。別 repo 維持か monorepo 化かは未決) /
+#       Fukuemon/sdd-template (開発プロセス層と templates の配布元)
+repos:
+  convention: $(ghq root)/<host>/<org>/<repo>
+  app: "." # $(ghq root)/github.com/Fukuemon/knowledge-base-platform
+  docs: "."
+  infra: null # ローカル runner と配布契約は本リポジトリで管理する
+  layout: |
+    knowledge-base-platform/
+    ├── PRD.md
+    ├── design/        # landscape、consumer標準、feature設計、migration
+    ├── docs/          # consumer契約と設定ガイド
+    ├── schemas/       # consumer設定などのversioned schema
+    ├── context/       # 横断的な技術・運用契約
+    ├── adr/           # 個別判断
+    ├── specs/         # issue 単位の作業文書 (close 時に削除)
+    ├── templates/     # sdd-template からコピーした文書テンプレート
+    └── hooks/ .rulesync/ scripts/  # sdd-template の共有プロセス層
+
+# Naming Conventions
+naming:
+  module: collector / adapters / policy / event-store / runner / export / lint
+  file: 言語選定までは各 template の既定に従う
+  branch: feature/<issue-number>-<slug>
+  environment: personal / work # 環境識別子
+
+# Quick Commands (実装 toolchain の ADR 確定後に dev / build / lint / test / e2e を追加する)
+commands:
+  generate: make -f sdd-template.mk generate # AI 設定の生成
+  hooks-install: npx lefthook install # git hook の導入
+  diff-check: git diff --check # 文書・設定差分確認
+
+tracker:
+  type: github
+  cli: gh
+  project: Fukuemon/knowledge-base-platform
+
+# 対象ドメイン (spec「実装対象」テーブルと domain:* ラベルの正本)
+domains:
+  - collector
+  - adapters
+  - policy
+  - event-store
+  - runner
+  - export
+  - vault-structure
+  - router
+  - digest
+  - memory
+  - gardener
+  - harvest
+  - consumer-profile
+  - lint
+  - core # 横断
+
+# Label Policy — Issue / PR のラベル体系の唯一の正本 (workflow-git skill が読む)
+labels:
+  axes:
+    - axis: "type:*"
+      values: [type:feature, type:bug, type:research, type:task, type:chore]
+      color: "#1d76db"
+      rule: 必須・1 件。issue の種類 (workflow-git の issue-format と一致させる)
+    - axis: "phase:*"
+      values: [phase:design, phase:implementation]
+      color: "#5319e7"
+      rule: SDD ライフサイクル。設計 issue は phase:design
+    - axis: "domain:*"
+      values_from: domains # 上記 domains と一対一。横断は domain:core
+      color: "#0e8a16"
+      rule: 1 件以上。ドメインを増やすときは domains と両方更新する
+    - axis: flag
+      values: [epic]
+      color: "#fbca04"
+      rule: 複数 phase / spec にまたがる大きい要件 (親)
+    - axis: "status:*"
+      values: [status:designing, status:ready-to-implement, status:implementing]
+      color: "#0052cc"
+      rule: 設計対象 issue に常に 1 件。遷移は節目の skill が行う (workflow-git の issue-status.md)
+    - axis: "quality:*"
+      values: [quality:requirement-gap, quality:design-gap]
+      color: "#d93f0b"
+      rule: 派生 issue (前段 phase の取りこぼし) 側にのみ付与し、変更元 issue には付けない (workflow-git の derived-issue.md)
+  minimum:
+    - すべての issue に type:* を 1 件付ける
+    - 実装対象が定まる issue には該当する domain:* を付ける
+    - 設計フェーズ issue には phase:design、実装フェーズには phase:implementation
+    - 複数 phase / spec に展開される親 issue には epic を付ける
+
+spec:
+  phases: [intake, scaffold, clarify, diagram, track, sync, prompts]
+
+design:
+  prd: separate # 独立 PRD.md を持つ
+
+# Source of Truth — 正本ドキュメントのパス契約
+paths:
+  prd: PRD.md
+  design_doc: design/DesignDoc.md
+  consumer_standard: design/consumers/<profile>/DesignDoc.md
+  feature_dir: design/features/<feature>/
+  feature_doc: design/features/<feature>/DesignDoc_<feature>.md
+  migration_contract: design/migrations/<migration>.md
+  consumer_schema: schemas/consumer.schema.json
+  context: context/<topic>.md
+  adr: adr/NNNN-<slug>.md
+  spec_dir: specs/<issue-number>-<slug>/
+  spec_body: specs/<issue-number>-<slug>/index.md
+  spec_prompts: specs/<issue-number>-<slug>/prompts/
+  spec_requirements: specs/<issue-number>-<slug>/requirements.md # 任意
+  spec_review: specs/<issue-number>-<slug>/review.md # 任意
+
+templates:
+  prd: templates/prd/template.md
+  design_doc: templates/design-doc/template.md
+  context: templates/context/<topic>.md
+  spec: templates/specs/template.md
+  spec_appendices: templates/specs/appendices/<topic>.md
+  feature: templates/features/template.md
+  requirements: templates/requirements/template.md
+  adr: templates/adr/template.md
+  consumer_profile: templates/consumers/consumer-profile.template.yaml
+  consumer_design_doc: templates/consumers/DesignDoc.template.md
+
+# Decision Priority — 迷ったときの判断優先度
+decision_priority:
+  - 記録の安全性と所属境界
+  - raw データのローカル保持と追跡可能性
+  - consumer 非依存の共通契約
+  - 決定的処理と LLM 処理の分離
+  - 導入・更新の手間最小化
+
+glossary:
+  - term: consumer
+    def: 本 platform を参照して知識基盤を構築する側の repository。platform は consumer を特定しない
+  - term: consumer profile
+    def: consumer の設定 (schemas/consumer.schema.json に従う versioned な契約)
