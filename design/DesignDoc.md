@@ -212,7 +212,7 @@ raw event -> derived candidate -> staged -> active
 
 | トピック                           | 文書                                                      |
 | ---------------------------------- | --------------------------------------------------------- |
-| リポジトリ、コマンド、対象ドメイン | [context/project.md](../context/project.md)               |
+| リポジトリ、コマンド、対象ドメイン | [context/project.yml](../context/project.yml)             |
 | package / runtime / state boundary | [context/architecture.md](../context/architecture.md)     |
 | toolchain・scaffold                | [context/toolchain.md](../context/toolchain.md)           |
 | quality gate                       | [context/engineering.md](../context/engineering.md)       |
